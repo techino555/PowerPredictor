@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 
-final class LinearPredictor: Module {
+final class LinearPredictor: Module, PowerPredicting {
 
     @ModuleInfo
     var linear: Linear
@@ -30,7 +30,7 @@ final class LinearPredictor: Module {
             forResource: "power_predictor",
             withExtension: "safetensors"
         ) else {
-            fatalError("power_predictor_epoch200_3.safetensors が見つかりません")
+            fatalError("power_predictor.safetensors が見つかりません")
         }
 
         let arrays = try MLX.loadArrays(url: url)
@@ -41,5 +41,10 @@ final class LinearPredictor: Module {
 
     func predict(_ embedding: MLXArray) -> MLXArray {
         return linear(embedding)
+    }
+
+    /// PowerPredicting 準拠用メソッド
+    func predictScore(_ embedding: MLXArray) throws -> Float {
+        return predict(embedding).item(Float.self)
     }
 }

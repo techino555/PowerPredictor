@@ -10,21 +10,33 @@ final class ScouterStore: ObservableObject {
     @Published var explanation: String = ""
     @Published var isProcessing: Bool = false
 
+    /// 使用する推論バックエンド（.mlx / .coreml）
+    private let predictorBackend: PredictorBackend = .coreml
+
     private let visionPipeline = VisionPipeline()
     private var embeddingPipeline: EmbeddingPipeline?
-    private var predictor: LinearPredictor?
+    private var predictor: (any PowerPredicting)?
     private var isModelLoaded: Bool = false
+
+    /// 指定されたバックエンドの Predictor を生成し、重みを読み込む
+    private nonisolated static func makeLoadedPredictor(backend: PredictorBackend) throws -> any PowerPredicting {
+        let predictor: any PowerPredicting = switch backend {
+        case .mlx:
+            LinearPredictor()
+        case .coreml:
+            CoreMLLinearPredictor()
+        }
+        try predictor.loadWeights()
+        return predictor
+    }
 
     func setupModel() {
         do {
             embeddingPipeline = try EmbeddingPipeline()
-
-            let p = LinearPredictor()
-            try p.loadWeights()
-            predictor = p
+            predictor = try Self.makeLoadedPredictor(backend: predictorBackend)
 
             isModelLoaded = true
-            print("ScouterStore: モデルセットアップ完了")
+            print("ScouterStore: モデルセットアップ完了 (\(predictorBackend))")
         } catch {
             print("ScouterStore: モデルのロードに失敗しました: \(error)")
             isModelLoaded = false
@@ -56,13 +68,12 @@ final class ScouterStore: ObservableObject {
         SoundPlayer.shared.playScan()
 
         if !isModelLoaded {
+            let backend = self.predictorBackend
             do {
                 let (pipeline, predictor) = try await Task.detached {
 
                     let pipeline = try EmbeddingPipeline()
-
-                    let predictor = LinearPredictor()
-                    try predictor.loadWeights()
+                    let predictor = try Self.makeLoadedPredictor(backend: backend)
 
                     return (pipeline, predictor)
                 }.value
@@ -102,8 +113,7 @@ final class ScouterStore: ObservableObject {
             // 4. DINOv3とPowerPredictorをバックグラウンドで実行しUIのフリーズを防ぐ
             let scoreValue = try await Task.detached {
                 let embedding = try pipeline.encode(personImage: personImage)
-                let scoreArray = predictor.predict(embedding)
-                return scoreArray.item(Float.self)
+                return try predictor.predictScore(embedding)
             }.value
             
             self.powerScore = scoreValue
