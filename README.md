@@ -168,6 +168,36 @@ This product cannot be utilized simply by cloning this repository; there are req
 For **[FAQ](docs/en/faq.md)**, see here.
 
 
+## CoreML mode
+
+PowerPredictor supports running the linear prediction stage (after 768-dimensional embedding extraction with DINOv3) using **CoreML** instead of MLX. It's switchable, and performance remains the same.
+
+### Related Files
+
+- `source/PowerPredictor/Models/PowerPredictor.mlpackage`  
+  CoreML model package compiled into `PowerPredictor.mlmodelc` at build time.
+  - Input: `embedding` (`Float32`, shape `[1, 768]`)
+  - Output: `power` (scalar `Float`)
+- `source/PowerPredictor/Predictor/PowerPredicting.swift`  
+  Defines the `PredictorBackend` enum (`.mlx` / `.coreml`) and the `PowerPredicting` protocol.
+- `source/PowerPredictor/Predictor/CoreMLLinearPredictor.swift`  
+  Loads `PowerPredictor.mlmodelc` (`computeUnits = .all`), converts the 768-dimensional `MLXArray` to `MLMultiArray`, and runs CoreML inference.
+- `source/PowerPredictor/Predictor/LinearPredictor.swift`  
+  MLX backend implementation conforming to `PowerPredicting`.
+- `source/PowerPredictor/Stores/ScouterStore.swift`  
+  Selects and initializes the predictor backend via `predictorBackend`.
+
+### Switching Backends
+
+Change `predictorBackend` in `source/PowerPredictor/Stores/ScouterStore.swift` (currently set to `.coreml` by default):
+
+```swift
+private let predictorBackend: PredictorBackend = .coreml // .coreml or .mlx
+```
+
+> **Note:** Make sure `PowerPredictor.mlpackage` is included in your Xcode target's bundle resources so `PowerPredictor.mlmodelc` can be loaded from `Bundle.main`.
+
+
 ## Contact
 
 For inquiries and feature requests:

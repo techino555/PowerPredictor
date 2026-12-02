@@ -169,6 +169,36 @@ source/PowerPredictor/
 **[FAQ](docs/ja-JP/faq.md)** についてこちら
 
 
+## CoreML mode
+
+DINOv3 による 768 次元の特徴量（Embedding）抽出の後段にある線形予測処理（Predictor）を、MLX の代わりに **CoreML** で推論するモードに対応しています。切り替え可能で性能も変わりません。
+
+### 関連ファイル
+
+- `source/PowerPredictor/Models/PowerPredictor.mlpackage`  
+  ビルド時に `PowerPredictor.mlmodelc` へコンパイルされる CoreML モデルパッケージです。
+  - 入力: `embedding`（`Float32`, shape `[1, 768]`）
+  - 出力: `power`（スカラー `Float`）
+- `source/PowerPredictor/Predictor/PowerPredicting.swift`  
+  推論バックエンドを表す `PredictorBackend`（`.mlx` / `.coreml`）と共通プロトコル `PowerPredicting` を定義しています。
+- `source/PowerPredictor/Predictor/CoreMLLinearPredictor.swift`  
+  バンドル内の `PowerPredictor.mlmodelc` を読み込み（`computeUnits = .all`）、768 次元の `MLXArray` を `MLMultiArray` に変換して CoreML 推論を実行します。
+- `source/PowerPredictor/Predictor/LinearPredictor.swift`  
+  `PowerPredicting` に準拠した MLX バックエンド実装です。
+- `source/PowerPredictor/Stores/ScouterStore.swift`  
+  `predictorBackend` の設定に応じて使用する Predictor を切り替えます。
+
+### バックエンドの切り替え方法
+
+`source/PowerPredictor/Stores/ScouterStore.swift` 内の `predictorBackend` を変更します（現在のデフォルトは `.coreml` です）。
+
+```swift
+private let predictorBackend: PredictorBackend = .coreml // .coreml または .mlx
+```
+
+> **Note:** `Bundle.main` から `PowerPredictor.mlmodelc` を読み込むため、Xcode プロジェクトのビルドターゲットに `PowerPredictor.mlpackage` が含まれていることを確認してください。
+
+
 ## 問い合わせ
 
 お問い合わせ、要望はこちらへ : 
