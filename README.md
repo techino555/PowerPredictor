@@ -11,6 +11,11 @@ This project is an iOS application that extracts feature representations from im
 [![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20macOS-lightgrey.svg?style=flat-square)]()
 [![MLX Swift](https://img.shields.io/badge/MLX-Swift-FF4F00.svg?style=flat-square)](https://github.com/ml-explore/mlx-swift)
 
+
+## PowerPredict-Flow
+
+![PowerPredict-Flow](demo/PowerPredict-Flow.png)
+
 ## Demo
 
 Launch the app after installing it on an iPhone. Upon launching, the camera screen opens; press the Scan button to start scanning. The camera needs to be pointed at a person to display their Power Level. Press RESET after measurement to return to the initial state. Simply repeat this process.
@@ -18,6 +23,8 @@ Launch the app after installing it on an iPhone. Upon launching, the camera scre
 **[ScanDemo1](demo/PowerPredictor_demo1.mp4)**
 
 **[ScanDemo2](demo/PowerPredictor_demo2.mp4)**
+
+
 
 
 ## Architecture

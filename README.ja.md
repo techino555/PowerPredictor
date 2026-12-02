@@ -11,6 +11,10 @@
 [![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20macOS-lightgrey.svg?style=flat-square)]()
 [![MLX Swift](https://img.shields.io/badge/MLX-Swift-FF4F00.svg?style=flat-square)](https://github.com/ml-explore/mlx-swift)
 
+## 戦闘力算出の流れ
+
+![戦闘力算出の流れ](demo/戦闘力算出の流れ.png)
+
 ## デモ
 
 iPhoneアプリをインストール後に起動。起動するとカメラの画面になりScanボタンを押せば起動する。戦闘力表示は人に向ける必要がある。測定後にRESETを押して元に戻る。これを繰り返すだけ。
