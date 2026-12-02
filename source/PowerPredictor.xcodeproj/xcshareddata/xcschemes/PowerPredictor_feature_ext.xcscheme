@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E49B9876309CBEFA00F0AA0C"
                BuildableName = "PowerPredictor_feature_ext.app"
+               BlueprintName = "PowerPredictor_feature_ext"
                ReferencedContainer = "container:PowerPredictor.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,6 +47,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E49B9876309CBEFA00F0AA0C"
             BuildableName = "PowerPredictor_feature_ext.app"
+            BlueprintName = "PowerPredictor_feature_ext"
             ReferencedContainer = "container:PowerPredictor.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,6 +64,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E49B9876309CBEFA00F0AA0C"
             BuildableName = "PowerPredictor_feature_ext.app"
+            BlueprintName = "PowerPredictor_feature_ext"
             ReferencedContainer = "container:PowerPredictor.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
